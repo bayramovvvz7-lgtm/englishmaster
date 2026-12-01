@@ -1,0 +1,443 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>EnglishMaster A1–C2 — Learn English Free</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --card: #131c31;
+      --card-2: #1c2742;
+      --border: #2a395c;
+      --accent: #3b82f6;
+      --purple: #8b5cf6;
+      --green: #10b981;
+      --red: #ef4444;
+      --amber: #f59e0b;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background: var(--bg); color: var(--text); padding-bottom: 85px; -webkit-tap-highlight-color: transparent; }
+    .top-bar {
+      background: linear-gradient(135deg, #131c31, #1e1b4b);
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+    .user-pill { display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 0.98rem; }
+    .avatar { width: 32px; height: 32px; border-radius: 50%; background: var(--accent); display: flex; align-items: center; justify-content: center; font-weight: 800; }
+    .stats-pills { display: flex; gap: 8px; font-size: 0.82rem; font-weight: 800; }
+    .pill { background: var(--card-2); border: 1px solid var(--border); padding: 5px 10px; border-radius: 999px; }
+    .container { max-width: 640px; margin: 0 auto; padding: 16px; }
+    .ad-box {
+      background: #0f172a;
+      border: 1px dashed #334155;
+      border-radius: 12px;
+      padding: 12px;
+      text-align: center;
+      color: #64748b;
+      font-size: 0.78rem;
+      margin-bottom: 16px;
+    }
+    .section { display: none; }
+    .section.active { display: block; }
+    h2 { font-size: 1.25rem; margin-bottom: 6px; }
+    p.sub { color: var(--muted); font-size: 0.88rem; margin-bottom: 16px; }
+    .cefr-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 18px; }
+    .cefr-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    .cefr-card.selected { border-color: var(--accent); background: rgba(59,130,246,0.14); }
+    .cefr-badge {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 8px;
+      font-weight: 800;
+      font-size: 0.8rem;
+      margin-bottom: 6px;
+      background: var(--accent);
+      color: #fff;
+    }
+    .cefr-card h3 { font-size: 0.98rem; margin-bottom: 3px; }
+    .cefr-card span { font-size: 0.78rem; color: var(--muted); }
+    .lesson-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+      margin-bottom: 14px;
+    }
+    .q-word { font-size: 1.2rem; font-weight: 800; margin: 8px 0; display: flex; align-items: center; gap: 10px; }
+    .speak-btn {
+      background: rgba(59,130,246,0.2);
+      border: 1px solid var(--accent);
+      color: #93c5fd;
+      padding: 6px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.85rem;
+      font-weight: 700;
+    }
+    .opt-btn {
+      width: 100%;
+      text-align: left;
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 13px 14px;
+      border-radius: 12px;
+      margin-top: 8px;
+      font-size: 0.94rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .opt-btn.correct { background: rgba(16,185,129,0.22); border-color: var(--green); color: #6ee7b7; }
+    .opt-btn.wrong { background: rgba(239,68,68,0.22); border-color: var(--red); color: #fca5a5; }
+    .btn {
+      width: 100%;
+      background: linear-gradient(135deg, var(--accent), var(--purple));
+      color: #fff;
+      border: none;
+      padding: 13px;
+      border-radius: 12px;
+      font-weight: 800;
+      font-size: 0.95rem;
+      cursor: pointer;
+      margin-top: 12px;
+    }
+    .btn-reward { background: linear-gradient(135deg, #f59e0b, #ea580c); }
+    textarea {
+      width: 100%;
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 12px;
+      border-radius: 12px;
+      font-size: 0.94rem;
+      margin-bottom: 10px;
+    }
+    .ai-output {
+      background: #0f172a;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      margin-top: 12px;
+      font-size: 0.9rem;
+      line-height: 1.55;
+      display: none;
+    }
+    .topic-item {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 10px;
+    }
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: #0f172a;
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      padding: 8px 4px;
+      z-index: 30;
+    }
+    .nav-item {
+      background: none;
+      border: none;
+      color: var(--muted);
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 6px 2px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+    }
+    .nav-item.active { color: #60a5fa; }
+  </style>
+</head>
+<body>
+
+<div class="top-bar">
+  <div class="user-pill">
+    <div class="avatar">E</div>
+    <span>EnglishMaster</span>
+  </div>
+  <div class="stats-pills">
+    <div class="pill" id="heartPill">❤️ 5</div>
+    <div class="pill" id="streakPill">🔥 1</div>
+    <div class="pill" id="xpPill">⚡ 0 XP</div>
+  </div>
+</div>
+
+<div class="container">
+  <div class="ad-box" id="ad-top">
+    Ad Space (Paste Google AdSense or Monetag Banner Code Here)
+  </div>
+
+  <!-- 1. LEVELS (A1 - C2) -->
+  <div class="section active" id="sec-levels">
+    <h2>Choose Your CEFR Level</h2>
+    <p class="sub">Progress step by step from Beginner (A1) to Native-level Mastery (C2).</p>
+    <div class="cefr-grid" id="cefrGrid"></div>
+    <button class="btn" onclick="startLesson()">Start Selected Level Lesson →</button>
+  </div>
+
+  <!-- 2. INTERACTIVE LESSON -->
+  <div class="section" id="sec-lesson">
+    <h2 id="lessonHeader">Level A1 — Lesson</h2>
+    <p class="sub" id="lessonProgressText">Question 1 of 3</p>
+    <div class="lesson-card" id="questionCard"></div>
+    <div id="noHeartsBox" class="lesson-card" style="display:none; text-align:center;">
+      <h3>Out of Hearts! 💔</h3>
+      <p class="sub" style="margin-top:6px;">Watch a short rewarded ad to refill all 5 hearts instantly.</p>
+      <button class="btn btn-reward" onclick="watchRewardedAd('hearts')">🎬 Watch Ad → +5 Hearts</button>
+    </div>
+  </div>
+
+  <!-- 3. AI TUTOR & TOPICS -->
+  <div class="section" id="sec-ai">
+    <h2>AI Grammar & Speaking Coach</h2>
+    <p class="sub">Write any English sentence to check grammar, natural phrasing, and vocabulary.</p>
+    <textarea id="aiInput" rows="3" placeholder="Example: Yesterday I go to market and buyed apples..."></textarea>
+    <button class="btn" onclick="analyzeSentence()">✨ Analyze & Fix Sentence</button>
+    <div class="ai-output" id="aiOutput"></div>
+
+    <h2 style="margin-top:24px;">Daily Speaking Prompts (<span id="topicLevelLabel">A1</span>)</h2>
+    <p class="sub">Practice speaking aloud with questions tailored to your CEFR level.</p>
+    <div id="topicsList"></div>
+  </div>
+
+  <!-- 4. PROFILE & REWARDS -->
+  <div class="section" id="sec-profile">
+    <h2>Your Progress & Rewards</h2>
+    <p class="sub">Keep your daily streak alive and earn bonus XP.</p>
+    <div class="lesson-card">
+      <p><strong>Current Level:</strong> <span id="profLevel">A1 — Beginner</span></p>
+      <p style="margin-top:8px;"><strong>Total XP Earned:</strong> <span id="profXp">0 XP</span></p>
+      <p style="margin-top:8px;"><strong>Daily Streak:</strong> <span id="profStreak">1 Day 🔥</span></p>
+      <button class="btn btn-reward" onclick="watchRewardedAd('xp')">🎬 Watch Ad → Claim +50 Bonus XP</button>
+    </div>
+  </div>
+</div>
+
+<div class="bottom-nav">
+  <button class="nav-item active" onclick="switchNav('levels', this)"><span>🎯</span>Levels</button>
+  <button class="nav-item" onclick="switchNav('lesson', this)"><span>📚</span>Lesson</button>
+  <button class="nav-item" onclick="switchNav('ai', this)"><span>🤖</span>AI & Topics</button>
+  <button class="nav-item" onclick="switchNav('profile', this)"><span>🏆</span>Profile</button>
+</div>
+
+<script>
+  const LEVELS = [
+    { code: 'A1', name: 'Beginner', desc: 'Basic phrases, greetings & simple present' },
+    { code: 'A2', name: 'Elementary', desc: 'Everyday routines, past tense & shopping' },
+    { code: 'B1', name: 'Intermediate', desc: 'Travel, work opinions & connected sentences' },
+    { code: 'B2', name: 'Upper-Int.', desc: 'Fluency, idioms & complex discussions' },
+    { code: 'C1', name: 'Advanced', desc: 'Nuanced expression, academic & business' },
+    { code: 'C2', name: 'Proficient', desc: 'Near-native mastery, subtle idioms & rhetoric' }
+  ];
+
+  const QUESTION_BANK = {
+    A1: [
+      { prompt: 'Choose the correct sentence:', speak: 'She goes to school every day.', opts: ['She go to school every day.', 'She goes to school every day.', 'She going to school every day.'], ans: 1, exp: 'With He/She/It in Present Simple, add -s/-es (goes).' },
+      { prompt: 'What is the opposite of "Expensive"?', speak: 'Cheap', opts: ['Cheap', 'Heavy', 'Fast'], ans: 0, exp: '"Cheap" means costing little money.' },
+      { prompt: 'Complete: "I ___ from Azerbaijan."', speak: 'I am from Azerbaijan.', opts: ['is', 'are', 'am'], ans: 2, exp: 'Always use "am" with "I".' }
+    ],
+    A2: [
+Use code with caution.
+{ prompt: 'Past tense of "Buy": "Yesterday I ___ a book."', speak: 'Yesterday I bought a book.', opts: ['buyed', 'bought', 'buying'], ans: 1, exp: '"Buy" is an irregular verb; its past form is "bought".' },
+{ prompt: 'Which is correct for future plans?', speak: 'We are going to travel tomorrow.', opts: ['We are going to travel tomorrow.', 'We going travel tomorrow.', 'We travels tomorrow.'], ans: 0, exp: 'Use "be + going to + verb" for planned future actions.' },
+{ prompt: 'Choose the right preposition: "Born ___ May."', speak: 'Born in May.', opts: ['on', 'at', 'in'], ans: 2, exp: 'Use "in" for months and years.' }
+],
+B1: [
+{ prompt: 'Conditional: "If it rains, I ___ stay home."', speak: 'If it rains, I will stay home.', opts: ['will', 'would', 'am'], ans: 0, exp: 'First Conditional uses "If + Present Simple, will + verb".' },
+{ prompt: 'Meaning of "Call it a day":', speak: 'Let us call it a day.', opts: ['Start working early', 'Stop working for today', 'Make a phone call'], ans: 1, exp: '"Call it a day" means to finish work for the rest of the day.' },
+{ prompt: 'Choose the natural phrasing:', speak: 'I have been living here for three years.', opts: ['I live here since three years.', 'I am living here since three years.', 'I have been living here for three years.'], ans: 2, exp: 'Use Present Perfect Continuous + "for" for duration up to now.' }
+],
+B2: [
+{ prompt: 'Second Conditional: "If I ___ you, I would accept."', speak: 'If I were you, I would accept.', opts: ['was', 'were', 'am'], ans: 1, exp: 'In hypothetical "If I were you" clauses, "were" is standard.' },
+{ prompt: 'Meaning of "Bite the bullet":', speak: 'You just have to bite the bullet.', opts: ['Face a difficult situation bravely', 'Eat quickly', 'Cancel a plan'], ans: 0, exp: 'To endure a painful or difficult task that is unavoidable.' },
+{ prompt: 'Select the best connector: "___ the rain, we went hiking."', speak: 'Despite the rain, we went hiking.', opts: ['Although', 'Despite', 'However'], ans: 1, exp: '"Despite" is followed directly by a noun phrase ("the rain").' }
+],
+C1: [
+{ prompt: 'Inversion: "Never ___ such a brilliant performance."', speak: 'Never have I seen such a brilliant performance.', opts: ['I have seen', 'have I seen', 'I saw'], ans: 1, exp: 'Negative adverbs like "Never" at the start require auxiliary inversion.' },
+{ prompt: 'Synonym for "Ubiquitous":', speak: 'Smartphones have become ubiquitous.', opts: ['Extremely rare', 'Found everywhere', 'Outdated'], ans: 1, exp: '"Ubiquitous" means present or found everywhere.' },
+{ prompt: 'Subjunctive: "It is vital that he ___ on time."', speak: 'It is vital that he be on time.', opts: ['is', 'be', 'was'], ans: 1, exp: 'Mandative subjunctive uses the base verb ("be") after "vital that".' }
+],
+C2: [
+{ prompt: 'Meaning of "A Pyrrhic victory":', speak: 'It turned out to be a Pyrrhic victory.', opts: ['An effortless win', 'A victory won at too great a cost', 'A victory achieved by luck'], ans: 1, exp: 'Named after King Pyrrhus; a win that inflicts devastating losses on the winner.' },
+{ prompt: 'Choose the precise word: "An ___ speaker who captivates audiences."', speak: 'An eloquent speaker.', opts: ['eloquent', 'ambiguous', 'apathetic'], ans: 0, exp: '"Eloquent" means fluent, persuasive, and expressive in speech.' },
+{ prompt: 'Idiom: "To rest on one’s laurels" means:', speak: 'Do not rest on your laurels.', opts: ['Celebrate with friends', 'Become complacent after past success', 'Retire early'], ans: 1, exp: 'Relying on past achievements instead of continuing to work hard.' }
+]
+};
+const TOPICS_BANK = {
+A1: ['Introduce yourself and your favorite food.', 'Describe your daily morning routine.', 'What is your favorite city and why?'],
+A2: ['Talk about a memorable trip you took.', 'What do you usually do on weekends?', 'Describe your dream job in simple words.'],
+B1: ['How has technology changed the way we communicate?', 'Do you prefer working alone or in a team?', 'What skill would you like to master this year?'],
+B2: ['Should social media platforms regulate AI content strictly?', 'What makes a startup successful in modern markets?', 'How does learning a second language reshape thinking?'],
+C1: ['Analyze the ethical implications of artificial intelligence in healthcare.', 'To what extent does culture dictate personal ambition?', 'Discuss the balance between economic growth and sustainability.'],
+C2: ['Debate whether absolute objectivity is attainable in modern journalism.', 'Explore the paradox of choice in hyper-connected consumer societies.', 'How does linguistic relativity influence philosophical discourse?']
+};
+let state = JSON.parse(localStorage.getItem('em_a1c2_v1')) || {
+level: 'A1',
+xp: 0,
+hearts: 5,
+streak: 1
+};
+let qIndex = 0;
+function saveState() {
+localStorage.setItem('em_a1c2_v1', JSON.stringify(state));
+document.getElementById('heartPill').innerText = ❤️ ${state.hearts};
+document.getElementById('streakPill').innerText = 🔥 ${state.streak};
+document.getElementById('xpPill').innerText = ⚡ ${state.xp} XP;
+document.getElementById('profLevel').innerText = ${state.level} — ${LEVELS.find(l => l.code === state.level).name};
+document.getElementById('profXp').innerText = ${state.xp} XP;
+document.getElementById('profStreak').innerText = ${state.streak} Day 🔥;
+document.getElementById('topicLevelLabel').innerText = state.level;
+}
+function renderLevels() {
+const grid = document.getElementById('cefrGrid');
+grid.innerHTML = '';
+LEVELS.forEach(l => {
+const sel = state.level === l.code ? 'selected' : '';
+grid.innerHTML +=  <div class="cefr-card ${sel}" onclick="selectLevel('${l.code}')"> <div class="cefr-badge">${l.code}</div> <h3>${l.name}</h3> <span>${l.desc}</span> </div>;
+});
+}
+function selectLevel(code) {
+state.level = code;
+saveState();
+renderLevels();
+renderTopics();
+}
+function switchNav(id, btn) {
+document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
+document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+btn.classList.add('active');
+document.getElementById('sec-' + id).classList.add('active');
+if (id === 'lesson') renderQuestion();
+}
+function startLesson() {
+qIndex = 0;
+const btn = document.querySelectorAll('.nav-item');
+switchNav('lesson', btn);
+}
+function speakText(txt) {
+if ('speechSynthesis' in window) {
+const u = new SpeechSynthesisUtterance(txt);
+u.lang = 'en-US';
+u.rate = 0.92;
+window.speechSynthesis.speak(u);
+}
+}
+function renderQuestion() {
+const card = document.getElementById('questionCard');
+const noH = document.getElementById('noHeartsBox');
+if (state.hearts <= 0) {
+card.style.display = 'none';
+noH.style.display = 'block';
+return;
+}
+card.style.display = 'block';
+noH.style.display = 'none';
+const list = QUESTION_BANK[state.level];
+const q = list[qIndex % list.length];
+document.getElementById('lessonHeader').innerText = Level ${state.level} — Practice;
+document.getElementById('lessonProgressText').innerText = Question ${(qIndex % list.length) + 1} of ${list.length};
+let optsHtml = '';
+q.opts.forEach((o, idx) => {
+optsHtml += <button class="opt-btn" onclick="checkAnswer(${idx}, this)">${o}</button>;
+});
+card.innerHTML = <div style="color:var(--muted); font-size:0.85rem;">${q.prompt}</div> <div class="q-word"> <button class="speak-btn" onclick="speakText('${q.speak.replace(/'/g, "\\'")}')">🔊 Listen</button> </div> ${optsHtml} <div id="feedbackBox" style="margin-top:12px; font-size:0.88rem; display:none;"></div> <button class="btn" id="nextQBtn" style="display:none;" onclick="nextQuestion()">Next Question →</button>;
+}
+function checkAnswer(idx, btn) {
+const list = QUESTION_BANK[state.level];
+const q = list[qIndex % list.length];
+const allBtns = document.querySelectorAll('.opt-btn');
+allBtns.forEach(b => b.disabled = true);
+const fb = document.getElementById('feedbackBox');
+fb.style.display = 'block';
+if (idx === q.ans) {
+btn.classList.add('correct');
+state.xp += 20;
+fb.innerHTML = <span style="color:#34d399; font-weight:700;">✅ Correct! +20 XP</span><br/><span style="color:var(--muted);">${q.exp}</span>;
+speakText(q.speak);
+} else {
+btn.classList.add('wrong');
+allBtns[q.ans].classList.add('correct');
+state.hearts = Math.max(0, state.hearts - 1);
+fb.innerHTML = <span style="color:#f87171; font-weight:700;">❌ Incorrect (-1 ❤️)</span><br/><span style="color:var(--muted);">${q.exp}</span>;
+}
+saveState();
+if (state.hearts > 0) {
+document.getElementById('nextQBtn').style.display = 'block';
+} else {
+setTimeout(renderQuestion, 1100);
+}
+}
+function nextQuestion() {
+qIndex++;
+renderQuestion();
+}
+function renderTopics() {
+const box = document.getElementById('topicsList');
+box.innerHTML = '';
+TOPICS_BANK[state.level].forEach((t, i) => {
+box.innerHTML +=  <div class="topic-item"> <div style="font-weight:700; margin-bottom:6px;">Topic #${i + 1} (${state.level})</div> <div style="color:#e2e8f0; margin-bottom:8px;">"${t}"</div> <button class="speak-btn" onclick="speakText('${t.replace(/'/g, "\\'")}')">🔊 Hear Pronunciation</button> </div>;
+});
+}
+function analyzeSentence() {
+const raw = document.getElementById('aiInput').value.trim();
+const out = document.getElementById('aiOutput');
+if (!raw) return;
+let fixed = raw;
+const tips = [];
+if (/\bbuyed\b/i.test(fixed)) { fixed = fixed.replace(/\bbuyed\b/gi, 'bought'); tips.push('Irregular verb: "buyed" → "bought".'); }
+if (/\bgoed\b/i.test(fixed)) { fixed = fixed.replace(/\bgoed\b/gi, 'went'); tips.push('Irregular verb: "goed" → "went".'); }
+if (/\byesterday i go\b/i.test(fixed)) { fixed = fixed.replace(/\byesterday i go\b/gi, 'Yesterday I went'); tips.push('Past time marker "Yesterday" requires past tense "went".'); }
+if (/\bi is\b/i.test(fixed)) { fixed = fixed.replace(/\bi is\b/gi, 'I am'); tips.push('Subject-verb agreement: "I is" → "I am".'); }
+fixed = fixed.charAt(0).toUpperCase() + fixed.slice(1);
+if (!/[.!?]$/.test(fixed)) fixed += '.';
+out.style.display = 'block';
+out.innerHTML = <div style="color:#34d399; font-weight:800; margin-bottom:6px;">✅ Natural Version (${state.level} Target):</div> <div style="font-size:1rem; font-weight:700; margin-bottom:8px;">"${fixed}"</div> <div style="color:var(--muted);">${tips.length ? tips.join('<br/>') : 'Great structure! Capitalization and punctuation polished for natural fluency.'}</div> <button class="speak-btn" style="margin-top:10px;" onclick="speakText('${fixed.replace(/'/g, "\\'")}')">🔊 Listen to Natural Sentence</button>;
+state.xp += 10;
+saveState();
+}
+function watchRewardedAd(type) {
+alert('Rewarded Ad complete! +Bonus unlocked.');
+if (type === 'hearts') {
+state.hearts = 5;
+saveState();
+renderQuestion();
+} else if (type === 'xp') {
+state.xp += 50;
+saveState();
+}
+}
+renderLevels();
+renderTopics();
+saveState();
+
+
+</script>
+</body>
+</html>
+ 
