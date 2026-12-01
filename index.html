@@ -174,7 +174,7 @@ updateStats();
 function sayQuestion() {
 var arr = getArr();
 var item = arr[idx % arr.length];
-var correctTxt = item.ok === 1 ? item.a : (item.ok === 2 ? item.b : item.c);
+var correctTxt = item.q.replace(/___/g, 'blank');
 if ('speechSynthesis' in window) {
 window.speechSynthesis.cancel();
 var u = new SpeechSynthesisUtterance(correctTxt);
