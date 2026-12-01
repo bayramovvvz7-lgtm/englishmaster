@@ -1,4 +1,5 @@
-<!DOCTYPE html>
+
+   <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
@@ -8,7 +9,7 @@
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: sans-serif; }
     body { background: #0b1120; color: #f8fafc; padding-bottom: 85px; }
     .top { background: #131c31; padding: 14px 16px; border-bottom: 1px solid #2a395c; display: flex; justify-content: space-between; align-items: center; }
-    .pill { background: #1c2742; border: 1px solid #2a395c; padding: 5px 10px; border-radius: 20px; font-size: 13px; font-weight: bold; }
+    .pill { background: #1c2742; border: 1px solid #2a395c; padding: 5px 12px; border-radius: 20px; font-size: 13px; font-weight: bold; }
     .box { max-width: 600px; margin: 0 auto; padding: 16px; }
     .ad { background: #0f172a; border: 1px dashed #334155; border-radius: 12px; padding: 12px; text-align: center; color: #64748b; font-size: 12px; margin-bottom: 16px; }
     .tab { display: none; }
@@ -23,6 +24,7 @@
     .opt.no { background: #7f1d1d; border-color: #ef4444; color: #fca5a5; }
     .speak { background: #1e3a8a; border: 1px solid #3b82f6; color: #93c5fd; padding: 6px 12px; border-radius: 8px; font-size: 13px; font-weight: bold; margin-bottom: 10px; cursor: pointer; }
     .btn { width: 100%; background: #3b82f6; color: #fff; border: none; padding: 14px; border-radius: 12px; font-weight: bold; font-size: 15px; margin-top: 12px; cursor: pointer; }
+    .btn-ad { background: linear-gradient(135deg, #f59e0b, #ea580c); }
     textarea { width: 100%; background: #1c2742; border: 1px solid #2a395c; color: #fff; padding: 12px; border-radius: 12px; margin: 10px 0; font-size: 15px; }
     .nav { position: fixed; bottom: 0; left: 0; right: 0; background: #0f172a; border-top: 1px solid #2a395c; display: grid; grid-template-columns: repeat(4, 1fr); padding: 10px 4px; }
     .nbtn { background: none; border: none; color: #94a3b8; font-size: 13px; font-weight: bold; padding: 6px; cursor: pointer; }
@@ -33,14 +35,11 @@
 
 <div class="top">
   <strong>📘 EnglishMaster</strong>
-  <div style="display:flex; gap:6px;">
-    <span class="pill" id="hTxt">❤️ 5</span>
-    <span class="pill" id="xTxt">⚡ 0 XP</span>
-  </div>
+  <span class="pill" id="hTxt">❤️ 5</span>
 </div>
 
 <div class="box">
-  <div class="ad">Ad Space (Paste Monetag or Google AdSense Code Here)</div>
+  <div class="ad" id="adBannerSlot">Ad Space (Paste Monetag or Google AdSense Code Here)</div>
 
   <div class="tab on" id="t-levels">
     <h2>Choose Your Level (A1 – C2)</h2>
@@ -61,14 +60,22 @@
       <h2 id="lHead">Level A1</h2>
       <span class="pill" id="qCount">1 / 100</span>
     </div>
-    <div class="card">
+
+    <div class="card" id="quizArea">
       <button class="speak" onclick="sayQuestion()">🔊 Listen English</button>
       <p id="qText" style="font-weight:bold; font-size:16px; margin-bottom:8px;">Loading...</p>
       <button class="opt" id="o1" onclick="pickOpt(1)">Option 1</button>
       <button class="opt" id="o2" onclick="pickOpt(2)">Option 2</button>
       <button class="opt" id="o3" onclick="pickOpt(3)">Option 3</button>
       <p id="fbText" style="margin-top:12px; font-weight:bold;"></p>
-      <button class="btn" onclick="loadNext()">Next Question →</button>
+      <button class="btn" id="nextBtn" onclick="loadNext()">Next Question →</button>
+    </div>
+
+    <div class="card" id="lockArea" style="display:none; text-align:center; padding:24px 16px;">
+      <div style="font-size:44px; margin-bottom:8px;">💔</div>
+      <h3 style="font-size:19px; margin-bottom:8px;">Canların bitdi! (❤️ 0)</h3>
+      <p style="color:#94a3b8; font-size:14px; margin-bottom:16px;">Davam etmək üçün qısa reklama bax və bütün canlarını yenilə.</p>
+      <button class="btn btn-ad" onclick="watchHeartAd()">🎬 Qısa reklama bax (❤️ +5 Can)</button>
     </div>
   </div>
 
@@ -84,8 +91,9 @@
     <h2>Your Progress</h2>
     <div class="card">
       <p><strong>Current Level:</strong> <span id="pLvl">A1</span></p>
-      <p style="margin-top:8px;"><strong>Total XP:</strong> <span id="pXp">0 XP</span></p>
-      <button class="btn" style="background:#f59e0b;" onclick="addBonus()">🎬 Watch Ad → +50 XP</button>
+      <p style="margin-top:8px;"><strong>Correct Answers:</strong> <span id="pSolved">0</span></p>
+      <p style="margin-top:8px;"><strong>Hearts Left:</strong> <span id="pHearts">❤️ 5 / 5</span></p>
+      <button class="btn btn-ad" onclick="watchHeartAd()">🎬 Refill +5 Hearts ❤️</button>
     </div>
   </div>
 </div>
@@ -99,7 +107,7 @@
 
 <script src="questions.js"></script>
 <script>
-  var lvl = 'A1', xp = 0, hearts = 5, idx = 0, answered = false;
+  var lvl = 'A1', solved = 0, hearts = 5, idx = 0, answered = false;
   var fallback = {
     A1: [{ q: 'Complete: "She ___ to school every day."', a: 'She go to school.', b: 'She goes to school.', c: 'She going to school.', ok: 2 }],
     A2: [{ q: 'Past of "Buy": "Yesterday I ___ a book."', a: 'buyed', b: 'bought', c: 'buying', ok: 2 }],
@@ -111,6 +119,19 @@
 
   function getArr() {
     return (window.QUESTION_BANK && window.QUESTION_BANK[lvl] && window.QUESTION_BANK[lvl].length) ? window.QUESTION_BANK[lvl] : fallback[lvl];
+  }
+
+  function updateStats() {
+    document.getElementById('hTxt').innerText = '❤️ ' + hearts;
+    document.getElementById('pSolved').innerText = solved;
+    document.getElementById('pHearts').innerText = '❤️ ' + hearts + ' / 5';
+    if (hearts <= 0) {
+      document.getElementById('quizArea').style.display = 'none';
+      document.getElementById('lockArea').style.display = 'block';
+    } else {
+      document.getElementById('quizArea').style.display = 'block';
+      document.getElementById('lockArea').style.display = 'none';
+    }
   }
 
   function setLvl(code) {
@@ -130,10 +151,11 @@
     for (var j = 0; j < btns.length; j++) { btns[j].className = 'nbtn'; }
     document.getElementById('t-' + name).className = 'tab on';
     document.getElementById('b-' + name).className = 'nbtn on';
-    if (name === 'lesson') { renderQ(); }
+    if (name === 'lesson') { renderQ(); updateStats(); }
   }
 
   function renderQ() {
+    if (hearts <= 0) { updateStats(); return; }
     answered = false;
     var arr = getArr();
     var pos = idx % arr.length;
@@ -143,48 +165,59 @@
     document.getElementById('o1').innerText = item.a;
     document.getElementById('o2').innerText = item.b;
     document.getElementById('o3').innerText = item.c;
-    document.getElementById('o1').className = 'opt';
-    document.getElementById('o2').className = 'opt';
-    document.getElementById('o3').className = 'opt';
-    document.getElementById('fbText').innerText = '';
-  }
-
-  function sayQuestion() {
-    var arr = getArr();
-    var item = arr[idx % arr.length];
-    var correctTxt = item.ok === 1 ? item.a : (item.ok === 2 ? item.b : item.c);
-    if ('speechSynthesis' in window) {
-      window.speechSynthesis.cancel();
-      var u = new SpeechSynthesisUtterance(correctTxt);
-      u.lang = 'en-US';
-      window.speechSynthesis.speak(u);
-    }
-  }
-
-  function pickOpt(choice) {
-    if (answered) { return; }
-    answered = true;
-    var arr = getArr();
-    var item = arr[idx % arr.length];
-    var fb = document.getElementById('fbText');
-    document.getElementById('o' + item.ok).className = 'opt ok';
-    if (choice === item.ok) {
-      xp = xp + 20;
-      fb.style.color = '#34d399';
-      fb.innerText = '✅ Correct! +20 XP';
-      sayQuestion();
-    } else {
-      document.getElementById('o' + choice).className = 'opt no';
-      hearts = hearts > 0 ? hearts - 1 : 0;
-      fb.style.color = '#f87171';
-      fb.innerText = '❌ Wrong! (-1 ❤️)';
-    }
-    
-document.getElementById('hTxt').innerText = '❤️ ' + hearts;
-document.getElementById('xTxt').innerText = '⚡ ' + xp + ' XP';
-document.getElementById('pXp').innerText = xp + ' XP';
+Use code with caution.
+document.getElementById('o1').className = 'opt';
+document.getElementById('o2').className = 'opt';
+document.getElementById('o3').className = 'opt';
+document.getElementById('fbText').innerText = '';
+updateStats();
 }
-function loadNext() { idx = idx + 1; renderQ(); }
+function sayQuestion() {
+var arr = getArr();
+var item = arr[idx % arr.length];
+var correctTxt = item.ok === 1 ? item.a : (item.ok === 2 ? item.b : item.c);
+if ('speechSynthesis' in window) {
+window.speechSynthesis.cancel();
+var u = new SpeechSynthesisUtterance(correctTxt);
+u.lang = 'en-US';
+window.speechSynthesis.speak(u);
+}
+}
+function pickOpt(choice) {
+if (answered || hearts <= 0) { return; }
+answered = true;
+var arr = getArr();
+var item = arr[idx % arr.length];
+var fb = document.getElementById('fbText');
+document.getElementById('o' + item.ok).className = 'opt ok';
+if (choice === item.ok) {
+solved = solved + 1;
+fb.style.color = '#34d399';
+fb.innerText = '✅ Correct!';
+sayQuestion();
+} else {
+document.getElementById('o' + choice).className = 'opt no';
+hearts = hearts > 0 ? hearts - 1 : 0;
+fb.style.color = '#f87171';
+fb.innerText = '❌ Wrong! (-1 ❤️)';
+if (hearts <= 0) {
+setTimeout(updateStats, 800);
+return;
+}
+}
+updateStats();
+}
+function loadNext() {
+if (hearts <= 0) { updateStats(); return; }
+idx = idx + 1;
+renderQ();
+}
+function watchHeartAd() {
+if (window.REWARD_AD_URL) { window.open(window.REWARD_AD_URL, '_blank'); }
+hearts = 5;
+alert('❤️ +5 Can əlavə olundu! Davam edə bilərsən.');
+renderQ();
+}
 function runFix() {
 var val = document.getElementById('inBox').value.trim();
 if (!val) { return; }
@@ -194,17 +227,10 @@ var box = document.getElementById('outBox');
 box.style.display = 'block';
 box.innerHTML = '✅ Natural Sentence:' + val + '';
 }
-function addBonus() {
-xp = xp + 50;
-document.getElementById('xTxt').innerText = '⚡ ' + xp + ' XP';
-document.getElementById('pXp').innerText = xp + ' XP';
-alert('+50 Bonus XP added!');
-}
 renderQ();
 
 </script>
 </body>
 </html>
-
 
 
